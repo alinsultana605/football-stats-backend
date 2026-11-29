@@ -1,5 +1,9 @@
 .venv/
+venv/
 __pycache__/
-*.py[cod]
+*.pyc
+*.db
 .env
+.idea/
 .DS_Store
+.pytest_cache/

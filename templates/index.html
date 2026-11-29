@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootballStats | Football Analytics</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a class="brand" href="/app">
+            <div class="brand-icon">⚽</div>
+            <span>Football<span class="accent">Stats</span></span>
+        </a>
+
+        <div class="sidebar-section">
+            <p class="nav-label">WORKSPACE</p>
+
+            <button class="nav-link active" data-page="dashboard">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </button>
+
+            <button class="nav-link" data-page="teams">
+                <span class="nav-icon">♟</span>
+                Echipe
+            </button>
+
+            <button class="nav-link" data-page="players">
+                <span class="nav-icon">⚽</span>
+                Jucători
+            </button>
+
+            <button class="nav-link" data-page="competitions">
+                <span class="nav-icon">🏆</span>
+                Competiții
+            </button>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="api-indicator">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>API Status</strong>
+                    <p id="api-status">Se verifică...</p>
+                </div>
+            </div>
+
+            <div class="sidebar-version">
+                FootballStats <span>v1.0.0</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Workspace / <span id="page-title">Dashboard</span></p>
+                <h1 id="page-heading">Dashboard</h1>
+                <p id="page-subtitle">Privire de ansamblu asupra datelor tale.</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="season-badge">
+                    <span class="season-dot"></span>
+                    Season 2026 / 27
+                </div>
+                <div class="user-avatar">FS</div>
+            </div>
+        </header>
+
+        <div id="notice" class="notice" hidden></div>
+
+        <!-- DASHBOARD -->
+
+        <section id="dashboard-page" class="page">
+
+            <div class="welcome-section">
+                <div>
+                    <h2>Football overview</h2>
+                    <p>Toate informațiile importante despre universul tău fotbalistic.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Total echipe</span>
+                        <span class="stat-icon">♟</span>
+                    </div>
+                    <h2 id="team-count">0</h2>
+                    <p class="stat-description">Echipe înregistrate</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Total jucători</span>
+                        <span class="stat-icon">⚽</span>
+                    </div>
+                    <h2 id="player-count">0</h2>
+                    <p class="stat-description">Jucători înregistrați</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Competiții</span>
+                        <span class="stat-icon">🏆</span>
+                    </div>
+                    <h2 id="competition-count">0</h2>
+                    <p class="stat-description">Competiții disponibile</p>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Țări</span>
+                        <span class="stat-icon">🌍</span>
+                    </div>
+                    <h2 id="country-count">0</h2>
+                    <p class="stat-description">Țări reprezentate</p>
+                </article>
+
+            </div>
+
+            <div class="dashboard-grid">
+
+                <section class="panel recent-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Echipe recente</h3>
+                            <p>Ultimele echipe adăugate în platformă.</p>
+                        </div>
+                        <button class="text-button" data-page="teams">Vezi toate →</button>
+                    </div>
+
+                    <div id="recent-teams" class="recent-list">
+                        <p class="empty-state">Se încarcă echipele...</p>
+                    </div>
+                </section>
+
+                <section class="panel quick-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Quick actions</h3>
+                            <p>Acțiuni rapide.</p>
+                        </div>
+                    </div>
+
+                    <button class="quick-action" id="add-team">
+                        <span>＋</span>
+                        <div>
+                            <strong>Adaugă echipă</strong>
+                            <p>Înregistrează o echipă nouă</p>
+                        </div>
+                    </button>
+
+                    <button class="quick-action" id="add-player">
+                        <span>＋</span>
+                        <div>
+                            <strong>Adaugă jucător</strong>
+                            <p>Înregistrează un jucător nou</p>
+                        </div>
+                    </button>
+
+                    <button class="quick-action" id="add-competition">
+                        <span>＋</span>
+                        <div>
+                            <strong>Adaugă competiție</strong>
+                            <p>Creează o competiție nouă</p>
+                        </div>
+                    </button>
+                </section>
+
+            </div>
+
+        </section>
+
+        <!-- TEAMS -->
+
+        <section id="teams-page" class="page" hidden>
+            <div class="panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Toate echipele</h2>
+                        <p>Gestionează echipele înregistrate în platformă.</p>
+                    </div>
+
+                    <button class="button button-primary" id="add-team-page">
+                        + Adaugă echipă
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <input type="text" id="team-search" placeholder="Caută după țară...">
+
+                    <button class="button button-secondary" id="clear-team-search">
+                        Resetează
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Echipă</th>
+                                <th>Țară</th>
+                                <th>ID competiție</th>
+                                <th>Acțiuni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teams-table">
+                            <tr>
+                                <td colspan="5" class="empty-state">Se încarcă echipele...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PLAYERS -->
+
+        <section id="players-page" class="page" hidden>
+            <div class="panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Toți jucătorii</h2>
+                        <p>Gestionează jucătorii și informațiile acestora.</p>
+                    </div>
+
+                    <button class="button button-primary" id="add-player-page">
+                        + Adaugă jucător
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <select id="player-search">
+                        <option value="">Toate pozițiile</option>
+                        <option value="Goalkeeper">Goalkeeper</option>
+                        <option value="Defender">Defender</option>
+                        <option value="Midfielder">Midfielder</option>
+                        <option value="Forward">Forward</option>
+                    </select>
+
+                    <button class="button button-secondary" id="clear-player-search">
+                        Resetează
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Jucător</th>
+                                <th>Vârstă</th>
+                                <th>Poziție</th>
+                                <th>Număr tricou</th>
+                                <th>ID echipă</th>
+                                <th>Acțiuni</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="players-table">
+                            <tr>
+                                <td colspan="7" class="empty-state">Se încarcă jucătorii...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- COMPETITIONS -->
+
+        <section id="competitions-page" class="page" hidden>
+            <div class="panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Competiții</h2>
+                        <p>Gestionează ligile și turneele disponibile.</p>
+                    </div>
+
+                    <button class="button button-primary" id="add-competition-page">
+                        + Adaugă competiție
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <input type="text" id="competition-search" placeholder="Caută după țară...">
+
+                    <button class="button button-secondary" id="clear-competition-search">
+                        Resetează
+                    </button>
+                </div>
+
+                <div id="competitions-grid" class="competitions-grid">
+                    <p class="empty-state">Se încarcă competițiile...</p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- MODAL -->
+
+<dialog id="entity-dialog" class="entity-dialog">
+    <form id="entity-form">
+
+        <div class="dialog-header">
+            <div>
+                <p class="dialog-eyebrow">FOOTBALLSTATS</p>
+                <h2 id="dialog-title">Adaugă înregistrare</h2>
+            </div>
+
+            <button type="button" id="close-dialog" class="close-button">×</button>
+        </div>
+
+        <div id="form-fields" class="form-fields"></div>
+
+        <p id="form-error" class="form-error" hidden></p>
+
+        <div class="dialog-actions">
+            <button type="button" id="cancel-dialog" class="button button-secondary">
+                Anulează
+            </button>
+
+            <button type="submit" id="save-entity" class="button button-primary">
+                Salvează
+            </button>
+        </div>
+
+    </form>
+</dialog>
+
+</body>
+</html>
