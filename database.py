@@ -655,3 +655,30 @@ def delete_match(match_id: int):
     conexiune.close()
 
     return match > 0
+
+
+def get_matches_with_details():
+    conexiune = sqlite3.connect("football_stats.db")
+    conexiune.row_factory = sqlite3.Row
+
+    rezultat = conexiune.execute("""
+        SELECT home.name AS home_team_name,
+            away.name AS away_team_name,
+            c.name AS competition_name,
+            m.id,
+            m.match_date,
+            m.home_score,
+            m.away_score
+        FROM matches AS m
+        JOIN teams AS home
+            ON m.home_team_id = home.id
+        JOIN teams AS away
+            ON m.away_team_id = away.id
+        JOIN competitions AS c
+            ON m.competition_id = c.id
+            
+    """)
+
+    matches = rezultat.fetchall()
+    conexiune.close()
+    return [dict(rand) for rand in matches]
