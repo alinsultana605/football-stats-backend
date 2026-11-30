@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
 from database import competition_exists, teams_belong_to_competition, add_match, team_exists_by_id, get_matches, \
-    get_match_by_id, update_match, delete_match
+    get_match_by_id, update_match, delete_match, get_matches_with_details
 from models import MatchPost
 
 router = APIRouter()
@@ -27,6 +27,12 @@ def add_matches(match: MatchPost):
 @router.get("/matches")
 def get_all_matches():
     return get_matches()
+
+
+@router.get("/matches/with-details")
+def get_all_matches_with_details():
+    return get_matches_with_details()
+
 
 @router.get("/matches/{match_id}")
 def match_by_id(match_id: int):
@@ -77,3 +83,4 @@ def match_delete(match_id: int):
 
     if result is False:
         raise HTTPException(status_code=404, detail="Match not found")
+
