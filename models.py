@@ -1,3 +1,4 @@
+from datetime import date
 from enum import Enum
 from typing import Literal
 
@@ -99,6 +100,7 @@ class PlayerTransferPost(BaseModel):
     new_team_id: int = Field(gt=0)
     transfer_fee: float = Field(ge=0)
     transfer_type: Literal["permanent", "loan"]
+    transfer_date: date
 
     @model_validator(mode='after')
     def check_teams(self):

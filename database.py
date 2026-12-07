@@ -62,23 +62,109 @@ def init_db():
     FOREIGN KEY (away_team_id) REFERENCES teams(id),
     CHECK (home_team_id != away_team_id))""")
 
+    conexiune.execute("""
+                      CREATE TABLE IF NOT EXISTS transfers
+                      (
+                          id
+                          INTEGER
+                          PRIMARY
+                          KEY
+                          AUTOINCREMENT,
+                          player_id
+                          INTEGER
+                          NOT
+                          NULL,
+                          old_team_id
+                          INTEGER
+                          NOT
+                          NULL,
+                          new_team_id
+                          INTEGER
+                          NOT
+                          NULL,
+                          transfer_fee
+                          REAL
+                          NOT
+                          NULL,
+                          transfer_type
+                          TEXT
+                          NOT
+                          NULL,
+                          transfer_date
+                          TEXT
+                          NOT
+                          NULL,
+
+                          FOREIGN
+                          KEY
+                      (
+                          player_id
+                      ) REFERENCES players
+                      (
+                          id
+                      ),
+                          FOREIGN KEY
+                      (
+                          old_team_id
+                      ) REFERENCES teams
+                      (
+                          id
+                      ),
+                          FOREIGN KEY
+                      (
+                          new_team_id
+                      ) REFERENCES teams
+                      (
+                          id
+                      ),
+                          CHECK
+                      (
+                          new_team_id
+                          !=
+                          old_team_id
+                          AND
+                          transfer_fee
+                          >=
+                          0
+                      )
+                          )
+                      """)
+
     conexiune.commit()
     conexiune.close()
 
 
 init_db()
 
+def get_transfers():
+    conexiune = sqlite3.connect("football_stats.db")
+    conexiune.row_factory = sqlite3.Row
+    try:
+        rezultat = conexiune.execute("""
+                                     SELECT *
+                                     FROM transfers
+                                     """)
+
+        transfers = rezultat.fetchall()
+        return [dict(rand) for rand in transfers]
+    finally:
+        conexiune.close()
+
 def get_competitions():
     conexiune = sqlite3.connect("football_stats.db")
     conexiune.row_factory = sqlite3.Row
-    rezultat = conexiune.execute("""
-    SELECT *
-    FROM competitions
-    """)
+    try:
+        rezultat = conexiune.execute("""
+        SELECT *
+        FROM competitions
+        """)
 
-    competitii = rezultat.fetchall()
-    conexiune.close()
-    return [dict(rand) for rand in competitii]
+        competitii = rezultat.fetchall()
+        return [dict(rand) for rand in competitii]
+
+    finally:
+        conexiune.close()
+
 
 
 def add_competition(name: str, country: str, type: str):
@@ -682,3 +768,56 @@ def get_matches_with_details():
     matches = rezultat.fetchall()
     conexiune.close()
     return [dict(rand) for rand in matches]
+
+
+def transfer_player(
+    player_id: int,
+    old_team_id: int,
+    new_team_id: int,
+    transfer_fee: float,
+    transfer_type: str,
+    transfer_date: str
+):
+    conexiune = sqlite3.connect("football_stats.db")
+    conexiune.execute("PRAGMA foreign_keys = ON")
+
+    try:
+        result = conexiune.execute("""
+            UPDATE players
+            SET team_id = ?
+            WHERE id = ?
+              AND team_id = ?
+        """, (new_team_id, player_id, old_team_id))
+
+        if result.rowcount == 0:
+            conexiune.rollback()
+            return False
+
+        conexiune.execute("""
+            INSERT INTO transfers (
+                player_id,
+                old_team_id,
+                new_team_id,
+                transfer_fee,
+                transfer_type,
+                transfer_date
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            player_id,
+            old_team_id,
+            new_team_id,
+            transfer_fee,
+            transfer_type,
+            transfer_date
+        ))
+
+        conexiune.commit()
+        return True
+
+    except sqlite3.Error:
+        conexiune.rollback()
+        raise
+
+    finally:
+        conexiune.close()
